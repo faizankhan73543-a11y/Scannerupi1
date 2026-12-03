@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#061812">
+<title>Faizan — UPI Payment</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--green:#12c987;--green-dark:#06764f;--green-soft:#e3f9ef;--dark:#061b13;--text:#12352a;--muted:#70877f;--bg:#eef7f3;--white:#fff;--line:#dcebe5}
+body{font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+button,input{font:inherit}
+button{cursor:pointer;border:0}
+.background{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.orb{position:absolute;border-radius:50%;filter:blur(70px);opacity:.28}
+.orb-1{width:360px;height:360px;background:#12c987;top:-130px;left:-100px}
+.orb-2{width:420px;height:420px;background:#69e6b0;right:-180px;top:25%}
+.orb-3{width:300px;height:300px;background:#0a8f65;bottom:-120px;left:35%}
+.app{position:relative;max-width:1180px;margin:auto;padding:24px}
+.header{height:76px;background:rgba(255,255,255,.78);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.8);border-radius:24px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;box-shadow:0 20px 60px rgba(5,50,34,.08)}
+.brand-area{display:flex;align-items:center;gap:13px}.logo{width:45px;height:45px;border-radius:14px;background:linear-gradient(135deg,#0d9d68,#12c987);color:white;display:grid;place-items:center;font-weight:900;font-size:20px;box-shadow:0 10px 25px rgba(18,201,135,.3)}.brand-name{font-size:20px;font-weight:900}.brand-sub{font-size:9px;letter-spacing:2px;color:var(--muted);font-weight:800;margin-top:2px}.icon-button{width:42px;height:42px;border-radius:13px;background:#eff7f3;color:var(--text);font-size:18px}
+.hero{margin-top:22px;border-radius:30px;padding:42px;min-height:290px;background:linear-gradient(135deg,#061b13 0%,#0b3928 55%,#08764f 100%);color:white;position:relative;overflow:hidden;box-shadow:0 25px 70px rgba(3,49,31,.22)}.hero:after{content:"";position:absolute;width:430px;height:430px;border:1px solid rgba(255,255,255,.1);border-radius:50%;right:-170px;top:-180px}.hero-content{position:relative;z-index:2;max-width:700px}.badge{display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.08);border-radius:999px;font-size:10px;letter-spacing:1.5px;font-weight:800}.dot{width:7px;height:7px;border-radius:50%;background:#35e69d;box-shadow:0 0 14px #35e69d}.hero h1{font-size:clamp(34px,5vw,60px);line-height:1.02;margin-top:20px;letter-spacing:-2px}.accent{color:#35e69d}.hero-text{margin-top:15px;color:#b9d2c9;max-width:570px;line-height:1.7;font-size:15px}.hero-bottom{position:absolute;left:42px;right:42px;bottom:28px;display:flex;justify-content:space-between;align-items:center;color:#94b4a7;font-size:10px;letter-spacing:1.5px;font-weight:800}.security{display:flex;gap:8px;align-items:center}.mini-brand{color:#35e69d}
+.payment-area{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:22px}.card{background:rgba(255,255,255,.88);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.9);border-radius:26px;padding:27px;box-shadow:0 20px 60px rgba(8,63,43,.09)}.card-header,.qr-header{font-size:10px;font-weight:900;letter-spacing:2px;color:#81968e}.payee{display:flex;align-items:center;gap:13px;margin-top:24px}.avatar{width:48px;height:48px;border-radius:16px;background:var(--green-soft);color:var(--green-dark);display:grid;place-items:center;font-size:18px;font-weight:900}.payee-name{font-weight:900;font-size:17px}.payee-id{font-size:12px;color:var(--muted);margin-top:3px}.amount-section{margin-top:32px}.amount-label{font-size:10px;font-weight:900;color:#81968e;letter-spacing:1.5px}.amount-input{display:flex;align-items:center;border-bottom:2px solid #dcebe5;margin-top:9px;padding-bottom:8px}.currency{font-size:36px;font-weight:800;color:var(--green-dark)}.amount-input input{border:0;outline:0;background:transparent;width:100%;font-size:42px;font-weight:900;color:var(--dark);padding-left:10px}.amount-input input::placeholder{color:#c5d6cf}.quick{display:flex;gap:8px;margin-top:17px;flex-wrap:wrap}.quick button{padding:9px 13px;border-radius:999px;background:#edf7f2;color:#146347;font-weight:800;font-size:12px}.quick button:hover{background:#d9f3e7}.generate{width:100%;margin-top:25px;padding:16px;border-radius:15px;background:linear-gradient(135deg,#0b8f61,#12c987);color:#fff;font-weight:900;box-shadow:0 14px 30px rgba(18,201,135,.25)}.generate:active{transform:scale(.99)}
+.qr-card{display:flex;flex-direction:column}.empty{flex:1;min-height:300px;display:grid;place-items:center;text-align:center;color:#9aada6;padding:30px}.empty-icon{width:74px;height:74px;border-radius:24px;background:#edf7f2;display:grid;place-items:center;margin:0 auto 15px;font-size:30px;color:#0a8058}.empty strong{display:block;color:#47675b;font-size:15px}.empty span{display:block;font-size:12px;margin-top:6px}.qr-result{display:none;text-align:center;padding-top:23px}.qr-result.show{display:block}.amount-display{font-size:31px;font-weight:950;color:var(--dark)}.payee-display{font-size:12px;color:var(--muted);margin-top:4px}.qr-shell{width:230px;height:230px;margin:20px auto 12px;background:#fff;padding:13px;border-radius:20px;border:1px solid #e2eee9;box-shadow:0 15px 35px rgba(0,40,25,.08);display:grid;place-items:center}.qr-shell img{max-width:100%;height:auto}.scan{font-size:11px;color:#8a9f98}.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:18px;text-align:left}.info{background:#f2f8f5;border-radius:13px;padding:11px}.info small{display:block;font-size:8px;letter-spacing:1.2px;color:#8ca099;font-weight:900}.info strong{display:block;font-size:11px;margin-top:4px;overflow:hidden;text-overflow:ellipsis}.actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}.action{padding:12px 8px;border-radius:12px;background:#edf7f2;color:#146347;font-weight:800;font-size:11px}.action.primary{background:var(--dark);color:white}.footer{text-align:center;padding:24px;color:#849b92;font-size:10px;letter-spacing:1px}.footer span{color:#08764f;font-weight:900}.toast{position:fixed;bottom:25px;left:50%;transform:translate(-50%,20px);background:#061b13;color:white;padding:12px 18px;border-radius:999px;font-size:12px;font-weight:800;opacity:0;pointer-events:none;transition:.25s;z-index:20}.toast.show{opacity:1;transform:translate(-50%,0)}
+.dark{--bg:#061812;--text:#e6f5ef;--white:#0d241b;--line:#17382b}.dark .header,.dark .card{background:rgba(10,31,23,.88);border-color:#17382b}.dark .icon-button,.dark .quick button,.dark .action,.dark .info,.dark .empty-icon{background:#102d22;color:#a9c8bb}.dark .amount-input{border-color:#25483a}.dark .amount-input input{color:#fff}.dark .payee-name,.dark .amount-display{color:#fff}.dark .qr-shell{background:#fff}.dark .footer{color:#708b80}
+@media(max-width:900px){.payment-area{grid-template-columns:1fr}.hero{min-height:270px}.qr-card{min-height:500px}}
+@media(max-width:560px){.app{padding:12px}.header{height:67px;border-radius:20px;padding:0 14px}.brand-sub{display:none}.logo{width:40px;height:40px}.hero{padding:28px 23px;border-radius:24px;min-height:310px}.hero h1{font-size:39px}.hero-bottom{left:23px;right:23px}.payment-area{gap:13px;margin-top:13px}.card{padding:21px;border-radius:22px}.amount-input input{font-size:38px}.qr-shell{width:210px;height:210px}.actions{grid-template-columns:1fr 1fr}.action.primary{grid-column:span 2}.info-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="background"><div class="orb orb-1"></div><div class="orb orb-2"></div><div class="orb orb-3"></div></div>
+
+<div class="app">
+<header class="header">
+<div class="brand-area"><div class="logo">F</div><div><div class="brand-name">Faizan</div><div class="brand-sub">PREMIUM UPI EXPERIENCE</div></div></div>
+<div class="header-actions"><button class="icon-button" id="themeButton">☾</button></div>
+</header>
+
+<section class="hero">
+<div class="hero-content">
+<div class="badge"><span class="dot"></span> UPI PAYMENT READY</div>
+<h1>Pay simple. <span class="accent">Pay beautifully.</span></h1>
+<p class="hero-text">A premium way to create and share UPI payments with a clean, modern experience.</p>
+</div>
+<div class="hero-bottom"><div class="security">🔒 SECURE UPI INTENT</div><div class="mini-brand">FAIZAN</div></div>
+</section>
+
+<section class="payment-area">
+<div class="card">
+<div class="card-header">CREATE PAYMENT / ONLINE</div>
+<div class="payee">
+<div class="avatar">F</div>
+<div><div class="payee-name">Faizan</div><div class="payee-id">7378822543@ybl</div></div>
+</div>
+
+<div class="amount-section">
+<div class="amount-label">PAYMENT AMOUNT</div>
+<div class="amount-input"><div class="currency">₹</div><input id="amount" type="number" inputmode="decimal" min="1" step="0.01" placeholder="0"></div>
+<div class="quick">
+<button data-value="100">₹100</button><button data-value="250">₹250</button><button data-value="500">₹500</button><button data-value="1000">₹1,000</button>
+</div>
+</div>
+<button class="generate" id="generateButton">Generate Payment QR</button>
+</div>
+
+<div class="card qr-card">
+<div class="qr-header">PAYMENT QR / PERSONALIZED CODE / READY</div>
+<div class="empty" id="emptyState">
+<div><div class="empty-icon">▦</div><strong>Enter an amount to create your QR</strong><span>Your payment QR will appear here instantly.</span></div>
+</div>
+
+<div class="qr-result" id="qrResult">
+<div class="amount-display" id="displayAmount">₹0.00</div>
+<div class="payee-display">Pay to Faizan</div>
+<div class="qr-shell"><div id="qrcode"></div></div>
+<div class="scan">Scan with any supported UPI app</div>
+<div class="info-grid">
+<div class="info"><small>PAYEE</small><strong>Faizan</strong></div>
+<div class="info"><small>UPI ID</small><strong>7378822543@ybl</strong></div>
+</div>
+<div class="actions">
+<button class="action" id="copyButton">Copy UPI</button>
+<button class="action" id="shareButton">Share</button>
+<button class="action primary" id="openButton">Open UPI</button>
+</div>
+</div>
+</div>
+</section>
+
+<footer class="footer">A premium payment experience by <span>Faizan</span></footer>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const Faizan={
+config:{upiId:"7378822543@ybl",payeeName:"Faizan",currency:"INR"},
+init(){
+this.events(); this.loadTheme();
+},
+events(){
+document.querySelectorAll(".quick button").forEach(btn=>{
+btn.addEventListener("click",()=>{document.getElementById("amount").value=btn.dataset.value;this.generateQR();});
+});
+document.getElementById("generateButton").addEventListener("click",()=>this.generateQR());
+document.getElementById("copyButton").addEventListener("click",()=>this.copyUPI());
+document.getElementById("shareButton").addEventListener("click",()=>this.sharePayment());
+document.getElementById("openButton").addEventListener("click",()=>this.openUPI());
+document.getElementById("themeButton").addEventListener("click",()=>this.toggleTheme());
+},
+createUPI(amount){
+return `upi://pay?pa=${encodeURIComponent(this.config.upiId)}&pn=${encodeURIComponent(this.config.payeeName)}&am=${encodeURIComponent(amount)}&cu=${this.config.currency}`;
+},
+money(amount){
+return new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",minimumFractionDigits:2}).format(amount);
+},
+generateQR(){
+const amount=Number(document.getElementById("amount").value);
+if(!amount||amount<=0){this.notify("Please enter a valid amount",true);return;}
+const uri=this.createUPI(amount);
+const qr=document.getElementById("qrcode");
+qr.innerHTML="";
+new QRCode(qr,{text:uri,width:200,height:200,colorDark:"#061b13",colorLight:"#ffffff",correctLevel:QRCode.CorrectLevel.H});
+document.getElementById("displayAmount").textContent=this.money(amount);
+document.getElementById("emptyState").style.display="none";
+document.getElementById("qrResult").classList.add("show");
+this.currentURI=uri;
+this.notify("Payment QR generated");
+},
+async copyUPI(){
+const amount=Number(document.getElementById("amount").value);
+if(!amount||amount<=0){this.notify("Generate a payment first",true);return;}
+const uri=this.currentURI||this.createUPI(amount);
+try{await navigator.clipboard.writeText(uri);this.notify("UPI payment link copied");}
+catch(e){this.notify("Copy failed",true);}
+},
+async sharePayment(){
+const amount=Number(document.getElementById("amount").value);
+if(!amount||amount<=0){this.notify("Generate a payment first",true);return;}
+const uri=this.currentURI||this.createUPI(amount);
+if(navigator.share){
+try{await navigator.share({title:"Faizan UPI Payment",text:`Pay ₹${amount} to Faizan`,url:uri});}
+catch(e){}
+}else{await navigator.clipboard.writeText(uri);this.notify("Payment link copied");}
+},
+openUPI(){
+const amount=Number(document.getElementById("amount").value);
+if(!amount||amount<=0){this.notify("Generate a payment first",true);return;}
+window.location.href=this.currentURI||this.createUPI(amount);
+},
+toggleTheme(){
+document.body.classList.toggle("dark");
+const dark=document.body.classList.contains("dark");
+localStorage.setItem("faizan-theme",dark?"dark":"light");
+this.setThemeIcon(dark);
+},
+loadTheme(){
+const dark=localStorage.getItem("faizan-theme")==="dark";
+document.body.classList.toggle("dark",dark);
+this.setThemeIcon(dark);
+},
+setThemeIcon(dark){document.getElementById("themeButton").textContent=dark?"☀":"☾";},
+notify(message,error=false){
+const toast=document.getElementById("toast");
+toast.textContent=message;
+toast.style.background=error?"#8d211b":"#061b13";
+toast.classList.add("show");
+clearTimeout(this.toastTimer);
+this.toastTimer=setTimeout(()=>toast.classList.remove("show"),2200);
+}
+};
+document.addEventListener("DOMContentLoaded",()=>Faizan.init());
+</script>
+</body>
+</html>
